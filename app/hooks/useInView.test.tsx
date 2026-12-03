@@ -48,7 +48,7 @@ describe("useInView", () => {
     );
 
     expect(FakeObserver.instances).toHaveLength(1);
-    const [observer] = FakeObserver.instances;
+    const observer = FakeObserver.instances[0]!;
     expect(observer.options).toEqual({ rootMargin: "200px" });
     expect(observer.observe).toHaveBeenCalledWith(getByTestId("sentinel"));
   });
@@ -63,7 +63,7 @@ describe("useInView", () => {
     const onVisible = vi.fn();
     render(<Sentinel onVisible={onVisible} enabled={true} />);
 
-    FakeObserver.instances[0].trigger(true);
+    FakeObserver.instances[0]!.trigger(true);
 
     expect(onVisible).toHaveBeenCalledTimes(1);
   });
@@ -72,7 +72,7 @@ describe("useInView", () => {
     const onVisible = vi.fn();
     render(<Sentinel onVisible={onVisible} enabled={true} />);
 
-    FakeObserver.instances[0].trigger(false);
+    FakeObserver.instances[0]!.trigger(false);
 
     expect(onVisible).not.toHaveBeenCalled();
   });
@@ -83,7 +83,7 @@ describe("useInView", () => {
     const { rerender } = render(<Sentinel onVisible={first} enabled={true} />);
 
     rerender(<Sentinel onVisible={second} enabled={true} />);
-    FakeObserver.instances[0].trigger(true);
+    FakeObserver.instances[0]!.trigger(true);
 
     expect(FakeObserver.instances).toHaveLength(1);
     expect(first).not.toHaveBeenCalled();
@@ -95,14 +95,14 @@ describe("useInView", () => {
 
     unmount();
 
-    expect(FakeObserver.instances[0].disconnect).toHaveBeenCalledTimes(1);
+    expect(FakeObserver.instances[0]!.disconnect).toHaveBeenCalledTimes(1);
   });
 
   it("desconecta ao desabilitar e recria ao reabilitar", () => {
     const { rerender } = render(<Sentinel onVisible={vi.fn()} enabled={true} />);
 
     rerender(<Sentinel onVisible={vi.fn()} enabled={false} />);
-    expect(FakeObserver.instances[0].disconnect).toHaveBeenCalledTimes(1);
+    expect(FakeObserver.instances[0]!.disconnect).toHaveBeenCalledTimes(1);
     expect(FakeObserver.instances).toHaveLength(1);
 
     rerender(<Sentinel onVisible={vi.fn()} enabled={true} />);

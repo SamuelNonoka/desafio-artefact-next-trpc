@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -20,7 +21,7 @@
     "postinstall": "prisma generate",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test:e2e": "DATABASE_URL=file:./e2e.db prisma migrate reset --force && playwright test",
+    "test:e2e": "DATABASE_URL=postgresql://postgres:postgres@localhost:5432/e2e DATABASE_URL_UNPOOLED=postgresql://postgres:postgres@localhost:5432/e2e prisma migrate reset --force && playwright test",
     "test:e2e:ui": "playwright test --ui"
   },
   "prisma": {

@@ -9,6 +9,8 @@ import { trpc } from "./lib/TRPC";
 /** In the browser a relative URL works; server-side rendering needs the full URL. */
 function getBaseUrl() {
   if (typeof window !== "undefined") return "";
+  // On Vercel, SSR calls the deployment's own URL
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   return `http://localhost:${process.env.PORT ?? 3000}`;
 }
 

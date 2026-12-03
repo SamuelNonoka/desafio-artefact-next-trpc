@@ -1,10 +1,13 @@
 -- CreateTable
 CREATE TABLE "Task" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "titulo" TEXT NOT NULL,
     "descricao" TEXT,
-    "dataCriacao" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "dataCriacao" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Task_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
 CREATE INDEX "Task_dataCriacao_id_idx" ON "Task"("dataCriacao", "id");
+

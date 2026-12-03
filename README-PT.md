@@ -2,7 +2,7 @@
 
 🇺🇸 [Read in English](README.md)
 
-Aplicação de gerenciamento de tarefas (CRUD) construída com **Next.js (App Router)** e **tRPC**, com persistência em **SQLite** via **Prisma**.
+Aplicação de gerenciamento de tarefas (CRUD) construída com **Next.js (App Router)** e **tRPC**, com persistência em **PostgreSQL** via **Prisma**.
 
 Funcionalidades:
 
@@ -17,7 +17,7 @@ Funcionalidades:
 | -------------- | ---------------------------------------------------------- |
 | Frontend       | Next.js 16, React 19, Tailwind CSS 4, TanStack Query, Sonner |
 | API            | tRPC 11 (rota `/api/trpc`), Zod, SuperJSON                 |
-| Banco de dados | Prisma 6 + SQLite                                          |
+| Banco de dados | Prisma 6 + PostgreSQL                                      |
 | Testes         | Vitest, Testing Library, Playwright                        |
 | Documentação UI | Storybook 10                                              |
 
@@ -47,6 +47,7 @@ e2e/                     # Testes end-to-end (Playwright)
 
 - **Node.js 20.12+** (recomendado 22 ou superior)
 - **npm**
+- **Docker** — para rodar o PostgreSQL local (`docker-compose.yml`)
 - **Google Chrome** instalado — necessário apenas para os testes E2E
 
 ## Instalação
@@ -66,6 +67,7 @@ O `npm install` já executa o `prisma generate` (script `postinstall`), que gera
 ```bash
 npm install
 cp .env.example .env
+docker compose up -d
 npm run db:migrate
 npm run dev
 ```
@@ -78,15 +80,20 @@ Os detalhes de cada passo estão abaixo.
 cp .env.example .env
 ```
 
-A variável essencial é a `DATABASE_URL`, que aponta para o arquivo SQLite (caminho relativo à pasta `prisma/`):
+As variáveis essenciais são `DATABASE_URL` (conexão com pool, usada pela aplicação) e `DATABASE_URL_UNPOOLED` (conexão direta, usada pelas migrations). Localmente, ambas apontam para o Postgres do `docker-compose.yml`:
 
 ```env
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/app"
+DATABASE_URL_UNPOOLED="postgresql://postgres:postgres@localhost:5432/app"
 ```
 
 ### 2. Banco de dados (obrigatório na primeira instalação)
 
-O arquivo do banco SQLite (`prisma/dev.db`) **não vem no repositório**. Sem criá-lo, a aplicação falha ao acessar a tabela `Task`. Crie o banco e aplique as migrations:
+Suba o PostgreSQL e aplique as migrations. Sem elas, a aplicação falha ao acessar a tabela `Task`:
+
+```bash
+docker compose up -d
+```
 
 ```bash
 npm run db:migrate
@@ -145,7 +152,7 @@ npm run test:e2e:ui   # abre a interface interativa do Playwright
 
 Os testes E2E:
 
-- usam um banco separado (`prisma/e2e.db`), resetado antes de cada execução — o banco de desenvolvimento não é afetado;
+- usam um banco separado (`e2e`, no mesmo Postgres local), resetado antes de cada execução — o banco de desenvolvimento não é afetado;
 - sobem automaticamente um servidor Next.js na porta **3100**;
 - rodam no **Google Chrome** instalado no sistema;
 - cobrem listagem, criação, edição, exclusão e a página de "não encontrado".
@@ -203,6 +210,17 @@ Exposta em `/api/trpc`, com o router `task`:
 | `task.delete` | mutation | `{ id }`                                 |
 
 Regras de validação: `titulo` obrigatório (até 120 caracteres); `descricao` opcional (até 1000 caracteres).
+
+## Deploy (Vercel)
+
+O projeto está pronto para deploy na Vercel com um banco PostgreSQL da Neon:
+
+1. Envie o repositório para o GitHub.
+2. Em [vercel.com](https://vercel.com), clique em **Add New → Project** e importe o repositório (o Next.js é detectado automaticamente).
+3. Na aba **Storage** do projeto, crie um banco **Neon (Postgres)** e conecte-o ao projeto. Isso define `DATABASE_URL` e `DATABASE_URL_UNPOOLED` em todos os ambientes.
+4. Faça o deploy (ou **Redeploy**, se o primeiro build rodou antes de conectar o banco).
+
+O script `vercel-build` roda `prisma migrate deploy` antes do `next build`, então as migrations são aplicadas a cada deploy. Para inserir as tarefas de exemplo no banco de produção, rode `npx vercel env pull .env.production.local` e depois `DATABASE_URL=<url> DATABASE_URL_UNPOOLED=<url> npm run db:seed` (com os valores desse arquivo).
 
 ## Decisões técnicas
 

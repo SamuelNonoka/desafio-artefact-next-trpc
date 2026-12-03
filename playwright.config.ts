@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
-const E2E_DATABASE_URL = "file:./e2e.db";
+const E2E_DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/e2e";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -29,6 +29,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { DATABASE_URL: E2E_DATABASE_URL },
+    env: {
+      DATABASE_URL: E2E_DATABASE_URL,
+      DATABASE_URL_UNPOOLED: E2E_DATABASE_URL,
+    },
   },
 });

@@ -12,9 +12,7 @@ const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
-  PORT: z.coerce.number().int().positive().default(3333),
   DATABASE_URL: z.string().min(1, "DATABASE_URL é obrigatória"),
-  CORS_ORIGIN: z.url("CORS_ORIGIN deve ser uma URL válida"),
 });
 
 const parsed = envSchema.safeParse(process.env);

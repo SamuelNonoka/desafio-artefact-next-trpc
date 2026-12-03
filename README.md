@@ -2,7 +2,7 @@
 
 🇧🇷 [Leia em português](README-PT.md)
 
-Task management application (CRUD) built with **Next.js (App Router)** and **tRPC**, with persistence in **SQLite** via **Prisma**.
+Task management application (CRUD) built with **Next.js (App Router)** and **tRPC**, with persistence in **PostgreSQL** via **Prisma**.
 
 Features:
 
@@ -17,7 +17,7 @@ Features:
 | ---------------- | ------------------------------------------------------------ |
 | Frontend         | Next.js 16, React 19, Tailwind CSS 4, TanStack Query, Sonner |
 | API              | tRPC 11 (route `/api/trpc`), Zod, SuperJSON                  |
-| Database         | Prisma 6 + SQLite                                            |
+| Database         | Prisma 6 + PostgreSQL                                        |
 | Testing          | Vitest, Testing Library, Playwright                          |
 | UI documentation | Storybook 10                                                 |
 
@@ -47,6 +47,7 @@ e2e/                     # End-to-end tests (Playwright)
 
 - **Node.js 20.12+** (22 or later recommended)
 - **npm**
+- **Docker** — to run the local PostgreSQL (`docker-compose.yml`)
 - **Google Chrome** installed — only required for the E2E tests
 
 ## Installation
@@ -66,6 +67,7 @@ npm install
 ```bash
 npm install
 cp .env.example .env
+docker compose up -d
 npm run db:migrate
 npm run dev
 ```
@@ -78,15 +80,20 @@ Details for each step are below.
 cp .env.example .env
 ```
 
-The essential variable is `DATABASE_URL`, which points to the SQLite file (path relative to the `prisma/` folder):
+The essential variables are `DATABASE_URL` (pooled connection, used by the app) and `DATABASE_URL_UNPOOLED` (direct connection, used by migrations). Locally both point to the Postgres from `docker-compose.yml`:
 
 ```env
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/app"
+DATABASE_URL_UNPOOLED="postgresql://postgres:postgres@localhost:5432/app"
 ```
 
 ### 2. Database (required on first installation)
 
-The SQLite database file (`prisma/dev.db`) **is not included in the repository**. Without creating it, the application fails when accessing the `Task` table. Create the database and apply the migrations:
+Start PostgreSQL and apply the migrations. Without them, the application fails when accessing the `Task` table:
+
+```bash
+docker compose up -d
+```
 
 ```bash
 npm run db:migrate
@@ -145,7 +152,7 @@ npm run test:e2e:ui   # opens the interactive Playwright UI
 
 The E2E tests:
 
-- use a separate database (`prisma/e2e.db`), reset before each run — the development database is not affected;
+- use a separate database (`e2e`, on the same local Postgres), reset before each run — the development database is not affected;
 - automatically start a Next.js server on port **3100**;
 - run on the **Google Chrome** installed on the system;
 - cover listing, creation, editing, deletion and the "not found" page.
@@ -203,6 +210,17 @@ Exposed at `/api/trpc`, with the `task` router:
 | `task.delete` | mutation | `{ id }`                                 |
 
 Validation rules: `titulo` (title) is required (up to 120 characters); `descricao` (description) is optional (up to 1000 characters).
+
+## Deploy (Vercel)
+
+The project is ready to be deployed on Vercel with a Neon PostgreSQL database:
+
+1. Push the repository to GitHub.
+2. On [vercel.com](https://vercel.com), **Add New → Project** and import the repository (Next.js is detected automatically).
+3. In the project's **Storage** tab, create a **Neon (Postgres)** database and connect it to the project. This sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for every environment.
+4. Deploy (or **Redeploy** if the first build ran before the database was connected).
+
+The `vercel-build` script runs `prisma migrate deploy` before `next build`, so migrations are applied on every deploy. To insert the sample tasks into the production database, run `npx vercel env pull .env.production.local` and then `DATABASE_URL=<url> DATABASE_URL_UNPOOLED=<url> npm run db:seed` (with the values from that file).
 
 ## Technical decisions
 
