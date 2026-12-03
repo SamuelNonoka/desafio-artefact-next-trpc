@@ -4,6 +4,8 @@
 
 Task management application (CRUD) built with **Next.js (App Router)** and **tRPC**, with persistence in **PostgreSQL** via **Prisma**.
 
+🚀 **Live demo:** https://desafio-artefact-next-trpc.vercel.app/
+
 Features:
 
 - Task listing with **infinite scroll** (cursor-based pagination)
@@ -212,6 +214,8 @@ Exposed at `/api/trpc`, with the `task` router:
 Validation rules: `titulo` (title) is required (up to 120 characters); `descricao` (description) is optional (up to 1000 characters).
 
 ## Deploy (Vercel)
+
+The production version is available at https://desafio-artefact-next-trpc.vercel.app/.
 
 The project is ready to be deployed on Vercel with a Neon PostgreSQL database:
 

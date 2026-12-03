@@ -4,6 +4,8 @@
 
 Aplicação de gerenciamento de tarefas (CRUD) construída com **Next.js (App Router)** e **tRPC**, com persistência em **PostgreSQL** via **Prisma**.
 
+🚀 **Em produção:** https://desafio-artefact-next-trpc.vercel.app/
+
 Funcionalidades:
 
 - Listagem de tarefas com **scroll infinito** (paginação por cursor)
@@ -212,6 +214,8 @@ Exposta em `/api/trpc`, com o router `task`:
 Regras de validação: `titulo` obrigatório (até 120 caracteres); `descricao` opcional (até 1000 caracteres).
 
 ## Deploy (Vercel)
+
+A versão de produção está disponível em https://desafio-artefact-next-trpc.vercel.app/.
 
 O projeto está pronto para deploy na Vercel com um banco PostgreSQL da Neon:
 
